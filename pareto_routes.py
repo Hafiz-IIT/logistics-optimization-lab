@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 
 from logistics_optimization_lab import LogisticsGraph
 
@@ -12,6 +13,13 @@ class Route:
     time: float
     risk: float
 
+    def __post_init__(self) -> None:
+        if not self.path or any(not isinstance(node, str) or not node for node in self.path):
+            raise ValueError("route path must contain non-empty node names")
+        for name, value in (("cost", self.cost), ("time", self.time), ("risk", self.risk)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or value < 0:
+                raise ValueError(f"route {name} must be finite and non-negative")
+
 
 def enumerate_simple_routes(
     graph: LogisticsGraph,
@@ -20,8 +28,10 @@ def enumerate_simple_routes(
     *,
     max_hops: int = 6,
 ) -> list[Route]:
-    if max_hops < 1:
-        raise ValueError("max_hops must be >= 1")
+    if isinstance(max_hops, bool) or not isinstance(max_hops, int) or max_hops < 1:
+        raise ValueError("max_hops must be an integer >= 1")
+    if not isinstance(start, str) or not start or not isinstance(goal, str) or not goal:
+        raise ValueError("start and goal must be non-empty node names")
 
     routes: list[Route] = []
 
