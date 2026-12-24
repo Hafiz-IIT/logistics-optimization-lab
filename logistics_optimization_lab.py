@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import heapq
-from math import inf
+from math import inf, isfinite
 
 
 @dataclass(frozen=True)
@@ -13,18 +13,54 @@ class Edge:
     risk: float = 0.0
     blocked: bool = False
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.to, str) or not self.to.strip():
+            raise ValueError("edge destination must be a non-empty string")
+        for name, value in (("cost", self.cost), ("time", self.time), ("risk", self.risk)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or value < 0:
+                raise ValueError(f"{name} must be finite and non-negative")
+        if not isinstance(self.blocked, bool):
+            raise ValueError("blocked must be boolean")
+
 
 class LogisticsGraph:
     def __init__(self):
         self.adj: dict[str, list[Edge]] = {}
 
-    def add_edge(self, a: str, b: str, *, cost: float, time: float, risk: float = 0.0, bidirectional: bool = True) -> None:
-        self.adj.setdefault(a, []).append(Edge(b, cost, time, risk))
+    def add_edge(
+        self,
+        a: str,
+        b: str,
+        *,
+        cost: float,
+        time: float,
+        risk: float = 0.0,
+        bidirectional: bool = True,
+        blocked: bool = False,
+    ) -> None:
+        if not isinstance(a, str) or not a.strip() or not isinstance(b, str) or not b.strip():
+            raise ValueError("edge endpoints must be non-empty strings")
+        if not isinstance(bidirectional, bool):
+            raise ValueError("bidirectional must be boolean")
+        edge = Edge(b, cost, time, risk, blocked)
+        self.adj.setdefault(a, []).append(edge)
         if bidirectional:
-            self.adj.setdefault(b, []).append(Edge(a, cost, time, risk))
+            self.adj.setdefault(b, []).append(Edge(a, cost, time, risk, blocked))
 
-    def route(self, start: str, goal: str, *, cost_weight: float = 1.0, time_weight: float = 1.0, risk_weight: float = 1.0):
+    def route(
+        self,
+        start: str,
+        goal: str,
+        *,
+        cost_weight: float = 1.0,
+        time_weight: float = 1.0,
+        risk_weight: float = 1.0,
+    ):
+        if not isinstance(start, str) or not start.strip() or not isinstance(goal, str) or not goal.strip():
+            raise ValueError("start and goal must be non-empty strings")
         weights = (cost_weight, time_weight, risk_weight)
+        if any(isinstance(w, bool) or not isinstance(w, (int, float)) or not isfinite(w) or w < 0 for w in weights):
+            raise ValueError("objective weights must be finite and non-negative")
         q = [(0.0, start)]
         dist = {start: 0.0}
         prev: dict[str, tuple[str, Edge]] = {}

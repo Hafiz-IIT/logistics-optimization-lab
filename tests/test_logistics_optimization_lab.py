@@ -23,6 +23,32 @@ class LogisticsOptimizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.route("A", "B")
 
+    def test_negative_or_non_finite_objective_weights_are_rejected(self):
+        g = LogisticsGraph()
+        g.add_edge("A", "B", cost=1, time=1)
+        for weight in (-1, float("nan"), float("inf"), True):
+            with self.subTest(weight=weight), self.assertRaises(ValueError):
+                g.route("A", "B", cost_weight=weight)
+
+    def test_negative_edge_metrics_are_rejected(self):
+        g = LogisticsGraph()
+        for kwargs in ({"cost": -1, "time": 1}, {"cost": 1, "time": -1}, {"cost": 1, "time": 1, "risk": -1}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                g.add_edge("A", "B", **kwargs)
+
+    def test_blocked_edge_is_excluded_from_route(self):
+        g = LogisticsGraph()
+        g.add_edge("A", "B", cost=1, time=1, blocked=True)
+        g.add_edge("A", "C", cost=2, time=2)
+        g.add_edge("C", "B", cost=2, time=2)
+        self.assertEqual(g.route("A", "B")["path"], ["A", "C", "B"])
+
+    def test_non_bidirectional_edge_does_not_create_reverse_route(self):
+        g = LogisticsGraph()
+        g.add_edge("A", "B", cost=1, time=1, bidirectional=False)
+        with self.assertRaises(ValueError):
+            g.route("B", "A")
+
 
 if __name__ == "__main__":
     unittest.main()
