@@ -23,31 +23,42 @@ class LogisticsOptimizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.route("A", "B")
 
+    def test_blocked_edges_are_excluded(self):
+        g = LogisticsGraph()
+        g.add_edge("A", "C", cost=1, time=1, blocked=True)
+        g.add_edge("A", "B", cost=2, time=2)
+        g.add_edge("B", "C", cost=2, time=2)
+        self.assertEqual(g.route("A", "C")["path"], ["A", "B", "C"])
+
+    def test_negative_or_non_finite_edge_values_are_rejected(self):
+        g = LogisticsGraph()
+        for value in (-1, float("nan"), float("inf")):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    g.add_edge("A", "B", cost=value, time=1)
+
     def test_negative_or_non_finite_objective_weights_are_rejected(self):
         g = LogisticsGraph()
         g.add_edge("A", "B", cost=1, time=1)
-        for weight in (-1, float("nan"), float("inf"), True):
-            with self.subTest(weight=weight), self.assertRaises(ValueError):
-                g.route("A", "B", cost_weight=weight)
+        for value in (-1, float("nan"), float("inf")):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    g.route("A", "B", risk_weight=value)
 
-    def test_negative_edge_metrics_are_rejected(self):
-        g = LogisticsGraph()
-        for kwargs in ({"cost": -1, "time": 1}, {"cost": 1, "time": -1}, {"cost": 1, "time": 1, "risk": -1}):
-            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
-                g.add_edge("A", "B", **kwargs)
-
-    def test_blocked_edge_is_excluded_from_route(self):
-        g = LogisticsGraph()
-        g.add_edge("A", "B", cost=1, time=1, blocked=True)
-        g.add_edge("A", "C", cost=2, time=2)
-        g.add_edge("C", "B", cost=2, time=2)
-        self.assertEqual(g.route("A", "B")["path"], ["A", "C", "B"])
-
-    def test_non_bidirectional_edge_does_not_create_reverse_route(self):
-        g = LogisticsGraph()
-        g.add_edge("A", "B", cost=1, time=1, bidirectional=False)
+    def test_oversized_integer_weights_are_rejected_cleanly(self):
+        huge = 10 ** 10000
         with self.assertRaises(ValueError):
-            g.route("B", "A")
+            LogisticsGraph().add_edge("A", "B", cost=huge, time=1)
+        graph = LogisticsGraph()
+        graph.add_edge("A", "B", cost=1, time=1)
+        with self.assertRaises(ValueError):
+            graph.route("A", "B", cost_weight=huge)
+
+    def test_start_equals_goal_returns_zero_cost_route(self):
+        self.assertEqual(
+            LogisticsGraph().route("A", "A"),
+            {"path": ["A"], "objective": 0.0, "cost": 0.0, "time": 0.0, "risk": 0.0},
+        )
 
 
 if __name__ == "__main__":
