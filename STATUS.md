@@ -6,6 +6,9 @@
 - Dijkstra routing and route reconstruction
 - route component totals and no-route handling
 - non-dominated Pareto route analysis
+- exhaustive simple-route oracle benchmark against weighted Dijkstra (100 graphs)
+- scaling benchmark across 6/8/10/12 nodes with runtime, route-count and objective-gap reporting
+- hop-cutoff boundary checks
 - unit tests + CI, example fixtures and research documentation
 
 ## Not claimed
