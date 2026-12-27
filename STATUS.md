@@ -1,24 +1,19 @@
 # Status
 
 ## Implemented
-- weighted logistics graph
-- bidirectional edge support
-- cost/time/risk edge attributes
-- configurable objective weights
-- Dijkstra routing
-- route reconstruction
-- component totals
-- no-route handling
-- unit tests + CI
-- example fixture
-- architecture/research documentation
+- weighted logistics graph with bidirectional edge support
+- cost/time/risk edge attributes and configurable objective weights
+- Dijkstra routing and route reconstruction
+- route component totals and no-route handling
+- non-dominated Pareto route analysis
+- unit tests + CI, example fixtures and research documentation
 
 ## Not claimed
 - real-world optimal routing
-- live map integration
-- fleet telemetry
-- carrier pricing
-- RL routing policy
+- live map integration or fleet telemetry
+- carrier pricing or customs timing feeds
+- learned/RL routing policy
+- production dispatch
 
 ## Boundary
-Synthetic network only. No real fleet telemetry, carrier rates, map API, customs timings, or production dispatch is claimed.
+Synthetic network only. Dijkstra is optimal for the selected non-negative scalar edge weights; the Pareto module exposes non-dominated alternatives under the declared objectives. Neither establishes real-world routing optimality.
