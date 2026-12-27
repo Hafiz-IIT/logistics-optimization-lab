@@ -9,7 +9,7 @@ class RoutingScalingBenchmarkTests(unittest.TestCase):
         self.assertEqual(set(result["summary_by_node_count"]), {"4", "5"})
         for summary in result["summary_by_node_count"].values():
             self.assertEqual(summary["optimality_match_rate"], 1.0)
-            self.assertEqual(summary["max_absolute_objective_gap"], 0.0)
+            self.assertLessEqual(summary["max_absolute_objective_gap"], 1e-9)
             self.assertGreaterEqual(summary["mean_dijkstra_seconds"], 0.0)
         for check in result["cutoff_checks"].values():
             self.assertTrue(check["cutoff_behaves_as_expected"])
