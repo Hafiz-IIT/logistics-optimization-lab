@@ -45,3 +45,8 @@ The second-stage `pareto_routes.py` exposes non-dominated routes rather than col
 This is a simulation laboratory. It does not claim optimization of a real carrier, port or fleet.
 
 Related: [Port Operations Simulator](https://github.com/Hafiz-IIT/port-operations-simulator) · [Multi-Agent Logistics Simulator](https://github.com/Hafiz-IIT/multi-agent-logistics-sim) · [Traffic Incident Routing Lab](https://github.com/Hafiz-IIT/traffic-incident-routing-lab)
+
+
+## Scaling and cutoff evaluation
+
+The exact-oracle benchmark now also measures enumeration, Pareto filtering and Dijkstra runtime across 6-, 8-, 10- and 12-node synthetic directed graphs. It reports simple-route counts, Pareto-front sizes, objective gaps and explicit hop-cutoff checks. Runtime is descriptive CI-runner timing, not a production latency guarantee. The exhaustive oracle remains bounded to small graphs.
