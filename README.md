@@ -50,3 +50,10 @@ Related: [Port Operations Simulator](https://github.com/Hafiz-IIT/port-operation
 ## Scaling and cutoff evaluation
 
 The exact-oracle benchmark now also measures enumeration, Pareto filtering and Dijkstra runtime across 6-, 8-, 10- and 12-node synthetic directed graphs. It reports simple-route counts, Pareto-front sizes, objective gaps and explicit hop-cutoff checks. Runtime is descriptive CI-runner timing, not a production latency guarantee. The exhaustive oracle remains bounded to small graphs.
+
+
+## Scaling and exact-oracle results
+
+The 30-seed-per-size benchmark evaluated 6-, 8-, 10- and 12-node sparse directed graphs (120 total). Weighted Dijkstra matched exhaustive simple-route enumeration on 100% of cases with zero objective gap at the declared tolerance. All hop-cutoff boundary checks passed. Mean enumeration time increased from 0.000028 s at six nodes to 0.000222 s at twelve nodes. [CI run 52159271441](https://github.com/Hafiz-IIT/logistics-optimization-lab/actions/runs/52159271441).
+
+The graphs are sparse and contain few simple routes. These results validate correctness on the tested instances; they do not establish dense-network or production-scale performance.
