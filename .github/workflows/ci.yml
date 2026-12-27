@@ -21,14 +21,19 @@ jobs:
       - name: Run Dijkstra vs exhaustive routing benchmark
         id: experiment
         run: python run_routing_benchmark.py
-      - name: Upload routing benchmark
-        if: steps.experiment.outcome == 'success'
+      - name: Run scaling and hop-cutoff benchmark
+        id: scaling
+        run: python run_scaling_benchmark.py
+      - name: Upload routing benchmark suite
+        if: steps.experiment.outcome == 'success' && steps.scaling.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: logistics-dijkstra-vs-exhaustive
-          path: results/dijkstra_vs_exhaustive_100_graphs.json
+          path: |
+            results/dijkstra_vs_exhaustive_100_graphs.json
+            results/routing_scaling_benchmark.json
           if-no-files-found: error
           retention-days: 90
       - name: Fail workflow when tests or benchmark fail
-        if: steps.tests.outcome != 'success' || steps.experiment.outcome != 'success'
+        if: steps.tests.outcome != 'success' || steps.experiment.outcome != 'success' || steps.scaling.outcome != 'success'
         run: exit 1
